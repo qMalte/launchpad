@@ -1,0 +1,77 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+
+  font-family: 'JetBrains Mono', monospace;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+
+  line-height: 2;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// Dark mode background
+html.dark-mode {
+  background-color: #09090b;
+  color-scheme: dark;
+
+  body {
+    background-color: #09090b;
+    color: #fafafa;
+  }
+}
+
+// Button styling
+.p-button {
+  padding: 1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &.p-button-outlined {
+    border-color: var(--p-surface-700);
+
+    &:hover {
+      background: var(--p-surface-800);
+      border-color: var(--p-surface-600);
+    }
+  }
+}
+
+// Card styling for dark mode
+.dark-mode {
+  .p-card {
+    background: var(--p-surface-900);
+    border: 1px solid var(--p-surface-800);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  }
+
+  // Input styling
+  .p-inputtext {
+    background: var(--p-surface-900);
+    border-color: var(--p-surface-700);
+    color: var(--p-surface-50);
+
+    &:focus {
+      border-color: var(--p-surface-500);
+      box-shadow: 0 0 0 2px rgba(161, 161, 170, 0.2);
+    }
+
+    &::placeholder {
+      color: var(--p-surface-500);
+    }
+  }
+
+  // Divider
+  .p-divider {
+    &::before {
+      border-color: var(--p-surface-800) !important;
+    }
+  }
+}

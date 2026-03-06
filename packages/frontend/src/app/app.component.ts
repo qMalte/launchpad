@@ -1,55 +1,27 @@
 import { Component } from '@angular/core';
-import { RouterOutlet, RouterLink } from '@angular/router';
+import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
-  template: `
-    <header class="header">
-      <nav class="nav container">
-        <h1 class="logo">ShipKit</h1>
-        <ul class="nav-links">
-          <li><a routerLink="/">Dashboard</a></li>
-        </ul>
-      </nav>
-    </header>
-    <main class="container">
-      <router-outlet></router-outlet>
-    </main>
-  `,
-  styles: [`
-    .header {
-      background: #1a1a2e;
-      color: white;
-      padding: 16px 0;
-    }
-    .nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .logo {
-      font-size: 24px;
-      font-weight: bold;
-    }
-    .nav-links {
-      display: flex;
-      list-style: none;
-      gap: 24px;
-    }
-    .nav-links a {
-      color: white;
-      text-decoration: none;
-    }
-    .nav-links a:hover {
-      text-decoration: underline;
-    }
-    main {
-      padding-top: 24px;
-    }
-  `],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ButtonModule],
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  title = 'ShipKit';
+  showHeader = false;
+
+  constructor(private router: Router) {
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        this.showHeader = !event.url.includes('/login');
+      });
+  }
+
+  logout(): void {
+    this.router.navigate(['/login']);
+  }
 }

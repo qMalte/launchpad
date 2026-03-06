@@ -1,0 +1,84 @@
+<div class="dashboard">
+  <div class="welcome-section">
+    <div class="welcome-content">
+      <h1>Welcome back</h1>
+      <p>Your release and configuration management overview</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <p-card class="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon">
+          <i class="fa-solid fa-cube"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">0</span>
+          <span class="stat-label">Releases</span>
+        </div>
+      </div>
+    </p-card>
+
+    <p-card class="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon">
+          <i class="fa-solid fa-gear"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">0</span>
+          <span class="stat-label">Configurations</span>
+        </div>
+      </div>
+    </p-card>
+
+    <p-card class="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon">
+          <i class="fa-solid fa-server"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">0</span>
+          <span class="stat-label">Environments</span>
+        </div>
+      </div>
+    </p-card>
+
+    <p-card class="stat-card">
+      <div class="stat-content">
+        <div class="stat-icon">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">1</span>
+          <span class="stat-label">Team Members</span>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="content-grid">
+    <p-card class="content-card">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <h3>Recent Activity</h3>
+        </div>
+      </ng-template>
+      <div class="empty-state">
+        <i class="fa-regular fa-clock"></i>
+        <p>No recent activity</p>
+      </div>
+    </p-card>
+
+    <p-card class="content-card">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <h3>Quick Actions</h3>
+        </div>
+      </ng-template>
+      <div class="empty-state">
+        <i class="fa-solid fa-bolt"></i>
+        <p>Create your first release to get started</p>
+      </div>
+    </p-card>
+  </div>
+</div>

@@ -1,0 +1,89 @@
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: var(--p-surface-950);
+  background-image:
+    radial-gradient(at 40% 20%, rgba(39, 39, 42, 0.5) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(63, 63, 70, 0.3) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, rgba(39, 39, 42, 0.4) 0px, transparent 50%);
+}
+
+:host ::ng-deep .login-card {
+  width: 100%;
+  max-width: 420px;
+
+  .p-card-body {
+    padding: 2.5rem;
+  }
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.logo {
+  width: 80px;
+  height: 80px;
+  background: var(--p-surface-800);
+  border: 1px solid var(--p-surface-700);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+
+  i {
+    font-size: 2rem;
+    color: var(--p-surface-100);
+  }
+}
+
+.login-header h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  color: var(--p-text-color);
+}
+
+.subtitle {
+  color: var(--p-text-muted-color);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.login-content {
+  margin-bottom: 2rem;
+}
+
+.login-footer {
+  text-align: center;
+
+  > p {
+    color: var(--p-text-muted-color);
+    font-size: 0.8rem;
+    margin: 0 0 1rem;
+  }
+}
+
+.security-badges {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    color: var(--p-text-muted-color);
+  }
+
+  i {
+    font-size: 0.75rem;
+  }
+}

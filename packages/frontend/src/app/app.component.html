@@ -1,0 +1,26 @@
+@if (showHeader) {
+  <header class="header">
+    <nav class="nav container">
+      <div class="nav-brand">
+        <i class="fa-solid fa-cubes"></i>
+        <span class="logo">ShipKit</span>
+      </div>
+      <ul class="nav-links">
+        <li><a routerLink="/dashboard" routerLinkActive="active">Dashboard</a></li>
+        <li><a routerLink="/releases" routerLinkActive="active">Releases</a></li>
+        <li><a routerLink="/configs" routerLinkActive="active">Configs</a></li>
+      </ul>
+      <div class="nav-actions">
+        <p-button
+          icon="fa-solid fa-right-from-bracket"
+          [text]="true"
+          [rounded]="true"
+          (onClick)="logout()"
+        />
+      </div>
+    </nav>
+  </header>
+}
+<main [class.with-header]="showHeader" [class.full-height]="!showHeader">
+  <router-outlet></router-outlet>
+</main>

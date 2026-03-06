@@ -1,0 +1,31 @@
+<div class="login-container">
+  <p-card class="login-card">
+    <div class="login-header">
+      <div class="logo">
+        <i class="fa-solid fa-cubes"></i>
+      </div>
+      <h1>ShipKit</h1>
+      <p class="subtitle">Release & Config Management</p>
+    </div>
+
+    <div class="login-content">
+      <p-button
+        label="Sign in with Passkey"
+        icon="fa-solid fa-key"
+        [loading]="isLoading"
+        (onClick)="loginWithPasskey()"
+        styleClass="w-full"
+        size="large"
+      />
+    </div>
+
+    <div class="login-footer">
+      <p>Passwordless authentication powered by WebAuthn</p>
+      <div class="security-badges">
+        <span><i class="fa-solid fa-lock"></i> Encrypted</span>
+        <span><i class="fa-solid fa-shield-halved"></i> Phishing resistant</span>
+        <span><i class="fa-solid fa-user-secret"></i> Anonymous</span>
+      </div>
+    </div>
+  </p-card>
+</div>
