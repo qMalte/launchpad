@@ -7,6 +7,11 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "concurrently -n shared,sdk,backend,frontend -c blue,cyan,yellow,green \"npm run watch:shared\" \"npm run watch:sdk\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "npm run dev -w @shipkit/backend",
+    "dev:frontend": "npm run start -w @shipkit/frontend",
+    "watch:shared": "npm run watch -w @shipkit/shared",
+    "watch:sdk": "npm run watch -w @shipkit/sdk",
     "backend": "npm run dev -w @shipkit/backend",
     "frontend": "npm run start -w @shipkit/frontend",
     "build": "npm run build -w @shipkit/shared && npm run build -w @shipkit/sdk && npm run build -w @shipkit/backend && npm run build -w @shipkit/frontend",
@@ -14,6 +19,9 @@
     "build:sdk": "npm run build -w @shipkit/sdk",
     "build:backend": "npm run build -w @shipkit/backend",
     "build:frontend": "npm run build -w @shipkit/frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   },
   "engines": {
     "node": ">=18.0.0"

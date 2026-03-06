@@ -1,0 +1,16 @@
+export {
+  HttpException,
+  BadRequestException,
+  UnauthorizedException,
+  ForbiddenException,
+  NotFoundException,
+  MethodNotAllowedException,
+  ConflictException,
+  GoneException,
+  UnprocessableEntityException,
+  TooManyRequestsException,
+  InternalServerException,
+  NotImplementedException,
+  BadGatewayException,
+  ServiceUnavailableException,
+} from './http.exception';
