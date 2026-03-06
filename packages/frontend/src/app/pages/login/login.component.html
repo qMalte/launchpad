@@ -9,10 +9,17 @@
     </div>
 
     <div class="login-content">
+      @if (authService.error()) {
+        <div class="error-message">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          {{ authService.error() }}
+        </div>
+      }
+
       <p-button
         label="Sign in with Passkey"
         icon="fa-solid fa-key"
-        [loading]="isLoading"
+        [loading]="authService.isLoading()"
         (onClick)="loginWithPasskey()"
         styleClass="w-full"
         size="large"

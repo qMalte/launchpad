@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -11,16 +12,13 @@ import { CardModule } from 'primeng/card';
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
-  isLoading = false;
-
-  constructor(private router: Router) {}
+  private router = inject(Router);
+  protected authService = inject(AuthService);
 
   async loginWithPasskey(): Promise<void> {
-    this.isLoading = true;
-    // TODO: Implement actual passkey authentication
-    setTimeout(() => {
-      this.isLoading = false;
+    const success = await this.authService.authenticateWithPasskey();
+    if (success) {
       this.router.navigate(['/dashboard']);
-    }, 1000);
+    }
   }
 }

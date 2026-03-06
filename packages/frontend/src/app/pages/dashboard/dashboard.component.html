@@ -4,6 +4,15 @@
       <h1>Welcome back</h1>
       <p>Your release and configuration management overview</p>
     </div>
+    <div class="welcome-actions">
+      <p-button
+        label="Logout"
+        icon="fa-solid fa-right-from-bracket"
+        severity="secondary"
+        [text]="true"
+        (onClick)="logout()"
+      />
+    </div>
   </div>
 
   <div class="stats-grid">

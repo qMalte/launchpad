@@ -1,12 +1,11 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
-import { config } from 'dotenv';
+import { toNodeHandler } from 'better-auth/node';
+import { auth } from './auth';
 import { errorHandler } from './middleware/error.middleware';
-// import { asyncHandler } from './middleware/async.middleware';
-
-config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,7 +15,19 @@ const isProduction = process.env.NODE_ENV === 'production';
 app.use(helmet({
   contentSecurityPolicy: isProduction ? undefined : false,
 }));
-app.use(cors());
+
+// CORS with credentials (important for cookie-based sessions)
+app.use(cors({
+  origin: isProduction
+    ? process.env.FRONTEND_URL
+    : "http://localhost:4200",
+  credentials: true
+}));
+
+// Better Auth routes (must come before express.json() for raw body handling)
+app.all("/api/auth/*", toNodeHandler(auth));
+
+// JSON body parser for other routes
 app.use(express.json());
 
 // Health check

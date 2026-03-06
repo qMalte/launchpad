@@ -18,7 +18,12 @@
     "build:shared": "npm run build -w @shipkit/shared",
     "build:sdk": "npm run build -w @shipkit/sdk",
     "build:backend": "npm run build -w @shipkit/backend",
-    "build:frontend": "npm run build -w @shipkit/frontend"
+    "build:frontend": "npm run build -w @shipkit/frontend",
+    "db:generate": "npm run db:generate -w @shipkit/backend",
+    "db:migrate": "npm run db:migrate -w @shipkit/backend",
+    "db:push": "npm run db:push -w @shipkit/backend",
+    "db:studio": "npm run db:studio -w @shipkit/backend",
+    "auth:generate": "npm run auth:generate -w @shipkit/backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
