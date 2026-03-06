@@ -1,0 +1,12 @@
+node_modules
+dist
+.angular
+*.log
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+Dockerfile
+Jenkinsfile
+*.md

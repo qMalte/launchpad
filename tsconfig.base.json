@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@shipkit/shared": ["packages/shared/src"],
+      "@shipkit/shared/*": ["packages/shared/src/*"],
+      "@shipkit/sdk": ["packages/sdk/src"],
+      "@shipkit/sdk/*": ["packages/sdk/src/*"]
+    }
+  }
+}

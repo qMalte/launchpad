@@ -1,0 +1,21 @@
+{
+  "name": "shipkit",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Release and Config Management System",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "backend": "npm run dev -w @shipkit/backend",
+    "frontend": "npm run start -w @shipkit/frontend",
+    "build": "npm run build -w @shipkit/shared && npm run build -w @shipkit/sdk && npm run build -w @shipkit/backend && npm run build -w @shipkit/frontend",
+    "build:shared": "npm run build -w @shipkit/shared",
+    "build:sdk": "npm run build -w @shipkit/sdk",
+    "build:backend": "npm run build -w @shipkit/backend",
+    "build:frontend": "npm run build -w @shipkit/frontend"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
