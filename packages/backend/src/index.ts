@@ -6,6 +6,9 @@ import path from 'path';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './auth';
 import { errorHandler } from './middleware/error.middleware';
+import projectsRouter from './routes/projects.routes';
+import releasesRouter from './routes/releases.routes';
+import configsRouter from './routes/configs.routes';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -35,8 +38,10 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// TODO: Add API routes here
-// app.use('/api/...', router);
+// API routes
+app.use('/api/projects', projectsRouter);
+app.use('/api/releases', releasesRouter);
+app.use('/api/configs', configsRouter);
 
 // Serve static frontend in production
 if (isProduction) {

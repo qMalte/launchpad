@@ -1,0 +1,257 @@
+<div class="releases-page">
+  <p-toast />
+  <p-confirmDialog />
+
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Releases</h1>
+      <p>Manage your releases and project associations</p>
+    </div>
+    <div class="header-actions">
+      <p-button
+        label="New Release"
+        icon="fa-solid fa-plus"
+        (onClick)="openCreateDialog()"
+      />
+    </div>
+  </div>
+
+  @if (releaseService.isLoading()) {
+    <div class="loading-state">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <p>Loading releases...</p>
+    </div>
+  } @else if (releaseService.error()) {
+    <p-card class="error-card">
+      <div class="error-state">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <p>{{ releaseService.error() }}</p>
+        <p-button label="Retry" (onClick)="loadData()" />
+      </div>
+    </p-card>
+  } @else if (releaseService.releases().length === 0) {
+    <p-card class="empty-card">
+      <div class="empty-state">
+        <i class="fa-solid fa-cube"></i>
+        <h3>No releases yet</h3>
+        <p>Create your first release to get started</p>
+        <p-button
+          label="Create Release"
+          icon="fa-solid fa-plus"
+          (onClick)="openCreateDialog()"
+        />
+      </div>
+    </p-card>
+  } @else {
+    <p-card>
+      <p-table [value]="releaseService.releases()" [scrollable]="true">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Version</th>
+            <th>Name</th>
+            <th style="width: 200px">UUID</th>
+            <th style="width: 180px">Created</th>
+            <th style="width: 200px">Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-release>
+          <tr>
+            <td>
+              <span class="version-badge">{{ release.version }}</span>
+            </td>
+            <td>{{ release.name || '-' }}</td>
+            <td>
+              <code class="uuid" (click)="copyToClipboard(release.uuid)">
+                {{ release.uuid | slice:0:8 }}...
+              </code>
+            </td>
+            <td>{{ release.createdAt | date:'short' }}</td>
+            <td>
+              <div class="action-buttons">
+                <p-button
+                  icon="fa-solid fa-eye"
+                  [text]="true"
+                  severity="info"
+                  (onClick)="openDetailDialog(release)"
+                  pTooltip="View Details"
+                />
+                <p-button
+                  icon="fa-solid fa-link"
+                  [text]="true"
+                  severity="secondary"
+                  (onClick)="openProjectsDialog(release)"
+                  pTooltip="Manage Projects"
+                />
+                <p-button
+                  icon="fa-solid fa-pen"
+                  [text]="true"
+                  (onClick)="openEditDialog(release)"
+                  pTooltip="Edit"
+                />
+                <p-button
+                  icon="fa-solid fa-trash"
+                  [text]="true"
+                  severity="danger"
+                  (onClick)="confirmDelete(release)"
+                  pTooltip="Delete"
+                />
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  }
+
+  <!-- Create/Edit Dialog -->
+  <p-dialog
+    [header]="isEditing() ? 'Edit Release' : 'Create Release'"
+    [(visible)]="showDialog"
+    [modal]="true"
+    [style]="{ width: '500px' }"
+  >
+    <div class="form-group">
+      <label for="version">Version *</label>
+      <input
+        pInputText
+        id="version"
+        [(ngModel)]="formData.version"
+        placeholder="e.g., 1.0.0"
+        class="w-full"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="name">Name</label>
+      <input
+        pInputText
+        id="name"
+        [(ngModel)]="formData.name"
+        placeholder="Release name (optional)"
+        class="w-full"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Notes</label>
+      <textarea
+        pTextarea
+        id="notes"
+        [(ngModel)]="formData.notes"
+        placeholder="Release notes"
+        rows="3"
+        class="w-full"
+      ></textarea>
+    </div>
+
+    @if (!isEditing()) {
+      <div class="form-group">
+        <label for="projects">Projects</label>
+        <p-multiSelect
+          id="projects"
+          [options]="getProjectOptions()"
+          [(ngModel)]="formData.projectUuids"
+          placeholder="Select projects"
+          [style]="{ width: '100%' }"
+        />
+      </div>
+    }
+
+    <ng-template pTemplate="footer">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showDialog.set(false)"
+      />
+      <p-button
+        [label]="isEditing() ? 'Update' : 'Create'"
+        icon="fa-solid fa-check"
+        (onClick)="saveRelease()"
+        [loading]="releaseService.isLoading()"
+      />
+    </ng-template>
+  </p-dialog>
+
+  <!-- Detail Dialog -->
+  <p-dialog
+    header="Release Details"
+    [(visible)]="showDetailDialog"
+    [modal]="true"
+    [style]="{ width: '600px' }"
+  >
+    @if (selectedRelease) {
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>Version</label>
+          <span class="version-badge">{{ selectedRelease.version }}</span>
+        </div>
+        <div class="detail-item">
+          <label>UUID</label>
+          <code class="uuid" (click)="copyToClipboard(selectedRelease.uuid)">
+            {{ selectedRelease.uuid }}
+          </code>
+        </div>
+        <div class="detail-item">
+          <label>Name</label>
+          <span>{{ selectedRelease.name || 'No name' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Created</label>
+          <span>{{ selectedRelease.createdAt | date:'medium' }}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <label>Notes</label>
+        <p class="notes-content">{{ selectedRelease.notes || 'No notes' }}</p>
+      </div>
+
+      <div class="detail-section">
+        <label>Associated Projects</label>
+        @if (selectedRelease.projects.length === 0) {
+          <p class="no-projects">No projects associated</p>
+        } @else {
+          <div class="project-chips">
+            @for (project of selectedRelease.projects; track project.uuid) {
+              <p-chip [label]="project.name" />
+            }
+          </div>
+        }
+      </div>
+    }
+  </p-dialog>
+
+  <!-- Manage Projects Dialog -->
+  <p-dialog
+    header="Manage Release Projects"
+    [(visible)]="showProjectsDialog"
+    [modal]="true"
+    [style]="{ width: '500px' }"
+  >
+    <div class="form-group">
+      <label>Select Projects</label>
+      <p-multiSelect
+        [options]="getProjectOptions()"
+        [(ngModel)]="selectedProjectUuids"
+        placeholder="Select projects"
+        [style]="{ width: '100%' }"
+      />
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showProjectsDialog.set(false)"
+      />
+      <p-button
+        label="Save"
+        icon="fa-solid fa-check"
+        (onClick)="saveProjectAssignments()"
+        [loading]="releaseService.isLoading()"
+      />
+    </ng-template>
+  </p-dialog>
+</div>

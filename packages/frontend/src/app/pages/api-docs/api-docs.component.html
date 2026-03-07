@@ -1,0 +1,454 @@
+<div class="api-docs-page">
+  <p-toast />
+
+  <div class="page-header">
+    <h1>API Documentation</h1>
+    <p>Reference for ShipKit's REST API endpoints</p>
+  </div>
+
+  <p-tabView>
+    <!-- Public Endpoints -->
+    <p-tabPanel header="Public Endpoints">
+      <p-card class="doc-card">
+        <div class="card-header">
+          <h2>Public API</h2>
+          <p>These endpoints are publicly accessible without authentication.</p>
+        </div>
+
+        <div class="endpoint-section">
+          <h3>Projects - Build Number</h3>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/projects/:uuid/build</code>
+            </div>
+            <p class="description">Get the current build number for a project.</p>
+
+            <div class="example">
+              <div class="example-header">
+                <span>Example Request</span>
+                <p-button
+                  icon="fa-solid fa-copy"
+                  [text]="true"
+                  size="small"
+                  (onClick)="copyToClipboard('curl ' + baseUrl + '/api/projects/YOUR_PROJECT_UUID/build')"
+                />
+              </div>
+              <pre><code>curl {{ baseUrl }}/api/projects/YOUR_PROJECT_UUID/build</code></pre>
+            </div>
+
+            <div class="example">
+              <span class="example-header">Example Response</span>
+              <pre><code>{{'{'}}"success": true, "data": {{'{'}}"uuid": "abc-123", "buildNumber": 42{{'}'}}{{'}'}}</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method post">POST</span>
+              <code>/api/projects/:uuid/build/increment</code>
+            </div>
+            <p class="description">Increment the build number. Useful in CI/CD pipelines.</p>
+
+            <div class="example">
+              <div class="example-header">
+                <span>Example Request</span>
+                <p-button
+                  icon="fa-solid fa-copy"
+                  [text]="true"
+                  size="small"
+                  (onClick)="copyToClipboard('curl -X POST ' + baseUrl + '/api/projects/YOUR_PROJECT_UUID/build/increment')"
+                />
+              </div>
+              <pre><code>curl -X POST {{ baseUrl }}/api/projects/YOUR_PROJECT_UUID/build/increment</code></pre>
+            </div>
+
+            <div class="example">
+              <span class="example-header">With Client Info</span>
+              <pre><code>curl -X POST {{ baseUrl }}/api/projects/YOUR_PROJECT_UUID/build/increment \
+  -H "Content-Type: application/json" \
+  -d '{{'{'}}"clientInfo": "GitHub Actions Build #123"{{'}'}}'</code></pre>
+            </div>
+
+            <div class="example">
+              <span class="example-header">Example Response</span>
+              <pre><code>{{'{'}}"success": true, "data": {{'{'}}"uuid": "abc-123", "buildNumber": 43{{'}'}}{{'}'}}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="endpoint-section">
+          <h3>Configurations</h3>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/configs/public/:uuid/:tag</code>
+            </div>
+            <p class="description">Get configuration content directly as JSON. Perfect for runtime config loading.</p>
+
+            <div class="example">
+              <div class="example-header">
+                <span>Example Request</span>
+                <p-button
+                  icon="fa-solid fa-copy"
+                  [text]="true"
+                  size="small"
+                  (onClick)="copyToClipboard('curl ' + baseUrl + '/api/configs/public/YOUR_UUID/production')"
+                />
+              </div>
+              <pre><code>curl {{ baseUrl }}/api/configs/public/YOUR_UUID/production</code></pre>
+            </div>
+
+            <div class="example">
+              <span class="example-header">Example Response</span>
+              <pre><code>{{'{'}}"apiEndpoint": "https://api.example.com", "featureFlags": {{'{'}}"newUI": true{{'}'}}{{'}'}}</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/configs/public/:uuid/:tag/full</code>
+            </div>
+            <p class="description">Get configuration with metadata (timestamps, etc.).</p>
+
+            <div class="example">
+              <div class="example-header">
+                <span>Example Request</span>
+                <p-button
+                  icon="fa-solid fa-copy"
+                  [text]="true"
+                  size="small"
+                  (onClick)="copyToClipboard('curl ' + baseUrl + '/api/configs/public/YOUR_UUID/production/full')"
+                />
+              </div>
+              <pre><code>curl {{ baseUrl }}/api/configs/public/YOUR_UUID/production/full</code></pre>
+            </div>
+
+            <div class="example">
+              <span class="example-header">Example Response</span>
+              <pre><code>{{'{'}}"success": true, "data": {{'{'}}
+  "uuid": "abc-123",
+  "tag": "production",
+  "content": {{'{'}}"apiEndpoint": "https://api.example.com"{{'}'}},
+  "createdAt": "2024-01-15T10:30:00.000Z",
+  "updatedAt": "2024-01-15T12:45:00.000Z"
+{{'}'}}{{'}'}}</code></pre>
+            </div>
+          </div>
+        </div>
+      </p-card>
+    </p-tabPanel>
+
+    <!-- Projects API -->
+    <p-tabPanel header="Projects">
+      <p-card class="doc-card">
+        <div class="card-header">
+          <h2>Projects API</h2>
+          <p>Manage projects with hierarchical structure. Requires authentication.</p>
+        </div>
+
+        <div class="auth-note">
+          <i class="fa-solid fa-lock"></i>
+          <span>All endpoints require authentication via session cookie.</span>
+        </div>
+
+        <div class="endpoint-section">
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/projects</code>
+            </div>
+            <p class="description">List all projects for the authenticated user.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/projects/tree</code>
+            </div>
+            <p class="description">Get projects as a hierarchical tree structure.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/projects/:uuid</code>
+            </div>
+            <p class="description">Get a single project by UUID.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method post">POST</span>
+              <code>/api/projects</code>
+            </div>
+            <p class="description">Create a new project.</p>
+
+            <div class="example">
+              <span class="example-header">Request Body</span>
+              <pre><code>{{'{'}}"name": "My Project", "description": "Optional description", "parentUuid": "parent-uuid-or-null"{{'}'}}</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method put">PUT</span>
+              <code>/api/projects/:uuid</code>
+            </div>
+            <p class="description">Update an existing project.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method delete">DELETE</span>
+              <code>/api/projects/:uuid</code>
+            </div>
+            <p class="description">Delete a project. Child projects will have their parent set to null.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/projects/:uuid/build-logs</code>
+            </div>
+            <p class="description">Get build number increment history (audit log).</p>
+          </div>
+        </div>
+      </p-card>
+    </p-tabPanel>
+
+    <!-- Releases API -->
+    <p-tabPanel header="Releases">
+      <p-card class="doc-card">
+        <div class="card-header">
+          <h2>Releases API</h2>
+          <p>Manage releases and their project associations. Requires authentication.</p>
+        </div>
+
+        <div class="auth-note">
+          <i class="fa-solid fa-lock"></i>
+          <span>All endpoints require authentication via session cookie.</span>
+        </div>
+
+        <div class="endpoint-section">
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/releases</code>
+            </div>
+            <p class="description">List all releases for the authenticated user.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/releases/:uuid</code>
+            </div>
+            <p class="description">Get a release with its associated projects.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method post">POST</span>
+              <code>/api/releases</code>
+            </div>
+            <p class="description">Create a new release.</p>
+
+            <div class="example">
+              <span class="example-header">Request Body</span>
+              <pre><code>{{'{'}}"version": "1.0.0", "name": "Initial Release", "notes": "Release notes", "projectUuids": ["uuid1", "uuid2"]{{'}'}}</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method put">PUT</span>
+              <code>/api/releases/:uuid</code>
+            </div>
+            <p class="description">Update an existing release.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method delete">DELETE</span>
+              <code>/api/releases/:uuid</code>
+            </div>
+            <p class="description">Delete a release.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method post">POST</span>
+              <code>/api/releases/:uuid/projects</code>
+            </div>
+            <p class="description">Attach projects to a release.</p>
+
+            <div class="example">
+              <span class="example-header">Request Body</span>
+              <pre><code>{{'{'}}"projectUuids": ["uuid1", "uuid2"]{{'}'}}</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method delete">DELETE</span>
+              <code>/api/releases/:uuid/projects</code>
+            </div>
+            <p class="description">Detach projects from a release.</p>
+
+            <div class="example">
+              <span class="example-header">Request Body</span>
+              <pre><code>{{'{'}}"projectUuids": ["uuid1"]{{'}'}}</code></pre>
+            </div>
+          </div>
+        </div>
+      </p-card>
+    </p-tabPanel>
+
+    <!-- Configs API -->
+    <p-tabPanel header="Configurations">
+      <p-card class="doc-card">
+        <div class="card-header">
+          <h2>Configurations API</h2>
+          <p>Manage JSON configurations. CRUD requires authentication; read is public.</p>
+        </div>
+
+        <div class="auth-note">
+          <i class="fa-solid fa-lock"></i>
+          <span>CRUD endpoints require authentication. Public read endpoints are available above.</span>
+        </div>
+
+        <div class="endpoint-section">
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/configs</code>
+            </div>
+            <p class="description">List all configs grouped by UUID.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method get">GET</span>
+              <code>/api/configs/by-uuid/:uuid</code>
+            </div>
+            <p class="description">Get all configs for a specific UUID.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method post">POST</span>
+              <code>/api/configs</code>
+            </div>
+            <p class="description">Create a new configuration.</p>
+
+            <div class="example">
+              <span class="example-header">Request Body</span>
+              <pre><code>{{'{'}}"uuid": "optional-custom-uuid", "tag": "production", "content": {{'{'}}"key": "value"{{'}'}}{{'}'}}
+</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method put">PUT</span>
+              <code>/api/configs/:uuid/:tag</code>
+            </div>
+            <p class="description">Update an existing configuration.</p>
+
+            <div class="example">
+              <span class="example-header">Request Body</span>
+              <pre><code>{{'{'}}"content": {{'{'}}"key": "new-value"{{'}'}}{{'}'}}
+</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method delete">DELETE</span>
+              <code>/api/configs/:uuid/:tag</code>
+            </div>
+            <p class="description">Delete a single configuration.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint-header">
+              <span class="method delete">DELETE</span>
+              <code>/api/configs/by-uuid/:uuid</code>
+            </div>
+            <p class="description">Delete all configurations for a UUID.</p>
+          </div>
+        </div>
+      </p-card>
+    </p-tabPanel>
+
+    <!-- Usage Examples -->
+    <p-tabPanel header="Usage Examples">
+      <p-card class="doc-card">
+        <div class="card-header">
+          <h2>Usage Examples</h2>
+          <p>Common integration patterns for ShipKit.</p>
+        </div>
+
+        <div class="example-section">
+          <h3>CI/CD Build Number Integration</h3>
+          <p>Increment build number in your pipeline and use it in your build.</p>
+
+          <div class="example">
+            <span class="example-header">GitHub Actions</span>
+            <pre><code>- name: Increment build number
+  id: build
+  run: |
+    RESPONSE=$(curl -s -X POST {{ baseUrl }}/api/projects/${{'{'}}{{'{'}}secrets.PROJECT_UUID{{'}'}}{{'}'}}/build/increment)
+    BUILD_NUM=$(echo $RESPONSE | jq -r '.data.buildNumber')
+    echo "build_number=$BUILD_NUM" >> $GITHUB_OUTPUT
+
+- name: Use build number
+  run: echo "Building version 1.0.${{'{'}}{{'{'}}steps.build.outputs.build_number{{'}'}}{{'}'}}"</code></pre>
+          </div>
+
+          <div class="example">
+            <span class="example-header">Shell Script</span>
+            <pre><code>#!/bin/bash
+PROJECT_UUID="your-project-uuid"
+BUILD_NUM=$(curl -s -X POST {{ baseUrl }}/api/projects/$PROJECT_UUID/build/increment | jq -r '.data.buildNumber')
+echo "Current build: $BUILD_NUM"</code></pre>
+          </div>
+        </div>
+
+        <div class="example-section">
+          <h3>Runtime Configuration Loading</h3>
+          <p>Load configuration at application startup.</p>
+
+          <div class="example">
+            <span class="example-header">JavaScript/TypeScript</span>
+            <pre><code>async function loadConfig() {{'{'}}
+  const response = await fetch('{{ baseUrl }}/api/configs/public/YOUR_UUID/production');
+  const config = await response.json();
+  return config;
+{{'}'}}
+
+// Usage
+const config = await loadConfig();
+console.log('API Endpoint:', config.apiEndpoint);</code></pre>
+          </div>
+
+          <div class="example">
+            <span class="example-header">Python</span>
+            <pre><code>import requests
+
+def load_config(uuid, tag):
+    response = requests.get(f'{{ baseUrl }}/api/configs/public/{{'{'}}uuid{{'}'}}/{{'{'}}tag{{'}'}}')
+    return response.json()
+
+config = load_config('YOUR_UUID', 'production')
+print(f"API Endpoint: {{'{'}}config['apiEndpoint']{{'}'}}")</code></pre>
+          </div>
+        </div>
+      </p-card>
+    </p-tabPanel>
+  </p-tabView>
+</div>

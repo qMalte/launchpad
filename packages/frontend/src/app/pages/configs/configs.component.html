@@ -1,0 +1,236 @@
+<div class="configs-page">
+  <p-toast />
+  <p-confirmDialog />
+
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Configurations</h1>
+      <p>Manage your JSON configurations with public access</p>
+    </div>
+    <div class="header-actions">
+      <p-button
+        label="New Config"
+        icon="fa-solid fa-plus"
+        (onClick)="openCreateDialog()"
+      />
+    </div>
+  </div>
+
+  @if (configService.isLoading()) {
+    <div class="loading-state">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <p>Loading configurations...</p>
+    </div>
+  } @else if (configService.error()) {
+    <p-card class="error-card">
+      <div class="error-state">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <p>{{ configService.error() }}</p>
+        <p-button label="Retry" (onClick)="loadData()" />
+      </div>
+    </p-card>
+  } @else if (configService.configs().length === 0) {
+    <p-card class="empty-card">
+      <div class="empty-state">
+        <i class="fa-solid fa-gear"></i>
+        <h3>No configurations yet</h3>
+        <p>Create your first configuration to get started</p>
+        <p-button
+          label="Create Config"
+          icon="fa-solid fa-plus"
+          (onClick)="openCreateDialog()"
+        />
+      </div>
+    </p-card>
+  } @else {
+    <p-accordion [multiple]="true">
+      @for (group of configService.configs(); track group.uuid) {
+        <p-accordionTab>
+          <ng-template pTemplate="header">
+            <div class="accordion-header">
+              <code class="uuid" (click)="copyToClipboard(group.uuid); $event.stopPropagation()">
+                {{ group.uuid }}
+              </code>
+              <span class="tag-count">{{ group.tags.length }} tag(s)</span>
+              <p-button
+                icon="fa-solid fa-trash"
+                [text]="true"
+                severity="danger"
+                size="small"
+                (onClick)="confirmDeleteAll(group.uuid); $event.stopPropagation()"
+                pTooltip="Delete All"
+              />
+            </div>
+          </ng-template>
+
+          <p-table [value]="group.tags" [scrollable]="true">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Tag</th>
+                <th style="width: 180px">Updated</th>
+                <th style="width: 250px">Public URL</th>
+                <th style="width: 160px">Actions</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-tag>
+              <tr>
+                <td>
+                  <span class="tag-badge">{{ tag.tag }}</span>
+                </td>
+                <td>{{ tag.updatedAt | date:'short' }}</td>
+                <td>
+                  <code
+                    class="public-url"
+                    (click)="copyToClipboard(getPublicUrl(group.uuid, tag.tag))"
+                  >
+                    {{ getPublicUrl(group.uuid, tag.tag) | slice:0:40 }}...
+                  </code>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <p-button
+                      icon="fa-solid fa-eye"
+                      [text]="true"
+                      severity="info"
+                      (onClick)="openDetailDialog(group.uuid, tag.tag)"
+                      pTooltip="View"
+                    />
+                    <p-button
+                      icon="fa-solid fa-pen"
+                      [text]="true"
+                      (onClick)="openEditDialog(group.uuid, tag.tag)"
+                      pTooltip="Edit"
+                    />
+                    <p-button
+                      icon="fa-solid fa-trash"
+                      [text]="true"
+                      severity="danger"
+                      (onClick)="confirmDelete(group.uuid, tag.tag)"
+                      pTooltip="Delete"
+                    />
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-accordionTab>
+      }
+    </p-accordion>
+  }
+
+  <!-- Create/Edit Dialog -->
+  <p-dialog
+    [header]="isEditing() ? 'Edit Configuration' : 'Create Configuration'"
+    [(visible)]="showDialog"
+    [modal]="true"
+    [style]="{ width: '600px' }"
+  >
+    @if (!isEditing()) {
+      <div class="form-group">
+        <label for="uuid">UUID (optional)</label>
+        <input
+          pInputText
+          id="uuid"
+          [(ngModel)]="formData.uuid"
+          placeholder="Leave empty to auto-generate"
+          class="w-full"
+        />
+        <small class="hint">Leave empty to generate a new UUID</small>
+      </div>
+    }
+
+    <div class="form-group">
+      <label for="tag">Tag *</label>
+      <input
+        pInputText
+        id="tag"
+        [(ngModel)]="formData.tag"
+        placeholder="e.g., production, development"
+        class="w-full"
+        [disabled]="isEditing()"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="content">Content (JSON) *</label>
+      <textarea
+        pTextarea
+        id="content"
+        [(ngModel)]="formData.content"
+        (ngModelChange)="validateJson()"
+        placeholder='{"key": "value"}'
+        rows="12"
+        class="w-full json-editor"
+      ></textarea>
+      @if (jsonError()) {
+        <small class="error">{{ jsonError() }}</small>
+      }
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showDialog.set(false)"
+      />
+      <p-button
+        [label]="isEditing() ? 'Update' : 'Create'"
+        icon="fa-solid fa-check"
+        (onClick)="saveConfig()"
+        [loading]="configService.isLoading()"
+      />
+    </ng-template>
+  </p-dialog>
+
+  <!-- Detail Dialog -->
+  <p-dialog
+    header="Configuration Details"
+    [(visible)]="showDetailDialog"
+    [modal]="true"
+    [style]="{ width: '700px' }"
+  >
+    @if (selectedConfig) {
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>UUID</label>
+          <code class="uuid" (click)="copyToClipboard(selectedConfig.uuid)">
+            {{ selectedConfig.uuid }}
+          </code>
+        </div>
+        <div class="detail-item">
+          <label>Tag</label>
+          <span class="tag-badge">{{ selectedConfig.tag }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Created</label>
+          <span>{{ selectedConfig.createdAt | date:'medium' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Updated</label>
+          <span>{{ selectedConfig.updatedAt | date:'medium' }}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <label>Public URL</label>
+        <div class="url-box">
+          <code (click)="copyToClipboard(getPublicUrl(selectedConfig.uuid, selectedConfig.tag))">
+            {{ getPublicUrl(selectedConfig.uuid, selectedConfig.tag) }}
+          </code>
+          <p-button
+            icon="fa-solid fa-copy"
+            [text]="true"
+            size="small"
+            (onClick)="copyToClipboard(getPublicUrl(selectedConfig.uuid, selectedConfig.tag))"
+          />
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <label>Content</label>
+        <pre class="json-content">{{ selectedConfig.content | json }}</pre>
+      </div>
+    }
+  </p-dialog>
+</div>

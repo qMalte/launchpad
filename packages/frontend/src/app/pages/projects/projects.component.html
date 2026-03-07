@@ -1,0 +1,254 @@
+<div class="projects-page">
+  <p-toast />
+  <p-confirmDialog />
+
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Projects</h1>
+      <p>Manage your projects and build numbers</p>
+    </div>
+    <div class="header-actions">
+      <p-button
+        label="New Project"
+        icon="fa-solid fa-plus"
+        (onClick)="openCreateDialog()"
+      />
+    </div>
+  </div>
+
+  @if (projectService.isLoading()) {
+    <div class="loading-state">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <p>Loading projects...</p>
+    </div>
+  } @else if (projectService.error()) {
+    <p-card class="error-card">
+      <div class="error-state">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <p>{{ projectService.error() }}</p>
+        <p-button label="Retry" (onClick)="loadData()" />
+      </div>
+    </p-card>
+  } @else if (projectService.projects().length === 0) {
+    <p-card class="empty-card">
+      <div class="empty-state">
+        <i class="fa-solid fa-folder-open"></i>
+        <h3>No projects yet</h3>
+        <p>Create your first project to get started</p>
+        <p-button
+          label="Create Project"
+          icon="fa-solid fa-plus"
+          (onClick)="openCreateDialog()"
+        />
+      </div>
+    </p-card>
+  } @else {
+    <p-card>
+      <p-treeTable [value]="treeNodes()" [scrollable]="true">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Name</th>
+            <th style="width: 120px">Build #</th>
+            <th style="width: 200px">UUID</th>
+            <th style="width: 180px">Created</th>
+            <th style="width: 200px">Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+          <tr [ttRow]="rowNode">
+            <td>
+              <p-treeTableToggler [rowNode]="rowNode" />
+              <span class="project-name">{{ rowData.name }}</span>
+            </td>
+            <td>
+              <span class="build-number">{{ rowData.buildNumber }}</span>
+            </td>
+            <td>
+              <code class="uuid" (click)="copyToClipboard(rowData.uuid)">
+                {{ rowData.uuid | slice:0:8 }}...
+              </code>
+            </td>
+            <td>{{ rowData.createdAt | date:'short' }}</td>
+            <td>
+              <div class="action-buttons">
+                <p-button
+                  icon="fa-solid fa-eye"
+                  [text]="true"
+                  severity="info"
+                  (onClick)="openDetailDialog(rowData)"
+                  pTooltip="View Details"
+                />
+                <p-button
+                  icon="fa-solid fa-clock-rotate-left"
+                  [text]="true"
+                  severity="secondary"
+                  (onClick)="openLogsDialog(rowData)"
+                  pTooltip="Build Logs"
+                />
+                <p-button
+                  icon="fa-solid fa-pen"
+                  [text]="true"
+                  (onClick)="openEditDialog(rowData)"
+                  pTooltip="Edit"
+                />
+                <p-button
+                  icon="fa-solid fa-trash"
+                  [text]="true"
+                  severity="danger"
+                  (onClick)="confirmDelete(rowData)"
+                  pTooltip="Delete"
+                />
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-treeTable>
+    </p-card>
+  }
+
+  <!-- Create/Edit Dialog -->
+  <p-dialog
+    [header]="isEditing() ? 'Edit Project' : 'Create Project'"
+    [(visible)]="showDialog"
+    [modal]="true"
+    [style]="{ width: '500px' }"
+  >
+    <div class="form-group">
+      <label for="name">Name *</label>
+      <input
+        pInputText
+        id="name"
+        [(ngModel)]="formData.name"
+        placeholder="Project name"
+        class="w-full"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea
+        pTextarea
+        id="description"
+        [(ngModel)]="formData.description"
+        placeholder="Project description"
+        rows="3"
+        class="w-full"
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="parent">Parent Project</label>
+      <p-dropdown
+        id="parent"
+        [options]="getParentOptions()"
+        [(ngModel)]="formData.parentUuid"
+        placeholder="Select parent"
+        [style]="{ width: '100%' }"
+      />
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showDialog.set(false)"
+      />
+      <p-button
+        [label]="isEditing() ? 'Update' : 'Create'"
+        icon="fa-solid fa-check"
+        (onClick)="saveProject()"
+        [loading]="projectService.isLoading()"
+      />
+    </ng-template>
+  </p-dialog>
+
+  <!-- Detail Dialog -->
+  <p-dialog
+    header="Project Details"
+    [(visible)]="showDetailDialog"
+    [modal]="true"
+    [style]="{ width: '600px' }"
+  >
+    @if (selectedProject) {
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>Name</label>
+          <span>{{ selectedProject.name }}</span>
+        </div>
+        <div class="detail-item">
+          <label>UUID</label>
+          <code class="uuid" (click)="copyToClipboard(selectedProject.uuid)">
+            {{ selectedProject.uuid }}
+          </code>
+        </div>
+        <div class="detail-item">
+          <label>Build Number</label>
+          <span class="build-number">{{ selectedProject.buildNumber }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Description</label>
+          <span>{{ selectedProject.description || 'No description' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Created</label>
+          <span>{{ selectedProject.createdAt | date:'medium' }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Updated</label>
+          <span>{{ selectedProject.updatedAt | date:'medium' }}</span>
+        </div>
+      </div>
+
+      <div class="api-info">
+        <h4>Public API Endpoints</h4>
+        <div class="endpoint">
+          <label>Get Build Number</label>
+          <code>GET /api/projects/{{ selectedProject.uuid }}/build</code>
+        </div>
+        <div class="endpoint">
+          <label>Increment Build</label>
+          <code>POST /api/projects/{{ selectedProject.uuid }}/build/increment</code>
+        </div>
+      </div>
+    }
+  </p-dialog>
+
+  <!-- Build Logs Dialog -->
+  <p-dialog
+    header="Build Number History"
+    [(visible)]="showLogsDialog"
+    [modal]="true"
+    [style]="{ width: '700px' }"
+  >
+    @if (buildLogs().length === 0) {
+      <div class="empty-state">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <p>No build history yet</p>
+      </div>
+    } @else {
+      <p-table [value]="buildLogs()" [scrollable]="true" scrollHeight="400px">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Previous</th>
+            <th>New</th>
+            <th>Incremented At</th>
+            <th>Client Info</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-log>
+          <tr>
+            <td>{{ log.previousBuildNumber }}</td>
+            <td>
+              <span class="build-number">{{ log.newBuildNumber }}</span>
+            </td>
+            <td>{{ log.incrementedAt | date:'medium' }}</td>
+            <td>
+              <code class="client-info">{{ log.clientInfo | slice:0:50 }}...</code>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </p-dialog>
+</div>

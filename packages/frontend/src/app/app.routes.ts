@@ -18,4 +18,27 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
   },
+  {
+    path: 'projects',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/projects/projects.component').then((m) => m.ProjectsComponent),
+  },
+  {
+    path: 'releases',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/releases/releases.component').then((m) => m.ReleasesComponent),
+  },
+  {
+    path: 'configs',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/configs/configs.component').then((m) => m.ConfigsComponent),
+  },
+  {
+    path: 'api-docs',
+    loadComponent: () =>
+      import('./pages/api-docs/api-docs.component').then((m) => m.ApiDocsComponent),
+  },
 ];
